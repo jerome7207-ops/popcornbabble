@@ -1,4 +1,4 @@
-/* Popcorn Babble demo chat. Scripted: buttons only, no typing, nothing saved or sent. */
+/* Popcorn Babble demo chat. Scripted: buttons only, plus a callback form that opens the visitor's own email app. This page saves and sends nothing itself. */
 (function () {
   "use strict";
 
@@ -161,7 +161,7 @@
         b = el("a", "pbc-opt pbc-opt-strong", o.label);
         b.href = o.href;
       } else {
-        b = el("button", "pbc-opt" + (o.quiet ? " pbc-opt-quiet" : ""), o.label);
+        b = el("button", "pbc-opt" + (o.quiet ? " pbc-opt-quiet" : "") + (o.strong ? " pbc-opt-strong" : ""), o.label);
         b.type = "button";
         b.addEventListener("click", o.go);
       }
@@ -177,6 +177,7 @@
       return { label: t.label, go: function () { pickTrade(t); } };
     });
     list.push({ label: "About Popcorn Babble", go: pickAbout });
+    list.push({ label: "Ask Jerome for a callback", strong: true, go: callback });
     setOptions(list);
   }
 
@@ -213,11 +214,64 @@
 
   function wantIt() {
     say("user", "I want this on my website");
-    say("bot", "Good. Email Jerome your web address and one line about your business. He replies himself.");
+    say("bot", "Good. Email Jerome your web address and one line about your business, or leave a number and he'll call you. He replies himself.");
     setOptions([
+      { label: "Ask Jerome for a callback", strong: true, go: callback },
       { label: "Email Jerome", href: EMAIL },
       { label: "Back to business types", quiet: true, go: function () { home(false); } }
     ]);
+  }
+
+  function field(form, id, label, type, auto, required) {
+    var wrap = el("div", "pbc-field");
+    var lab = el("label", "pbc-label", label);
+    lab.htmlFor = id;
+    var inp = el("input", "pbc-input");
+    inp.id = id; inp.name = id; inp.type = type;
+    if (auto) inp.autocomplete = auto;
+    if (required) inp.required = true;
+    wrap.appendChild(lab); wrap.appendChild(inp); form.appendChild(wrap);
+    return inp;
+  }
+
+  function callback() {
+    say("user", "Ask Jerome for a callback");
+    say("bot", "Sure. Put in your name and the best number to reach you. Your web address helps too, but you can leave it blank.");
+    opts.textContent = "";
+    var form = el("form", "pbc-form");
+    form.noValidate = true;
+    var name = field(form, "pbc-name", "Your name", "text", "name", true);
+    var phone = field(form, "pbc-phone", "Callback number", "tel", "tel", true);
+    var site = field(form, "pbc-site", "Your web address (optional)", "text", "url", false);
+    var err = el("p", "pbc-err");
+    err.setAttribute("role", "alert");
+    form.appendChild(err);
+    form.appendChild(el("p", "pbc-note", "This opens your own email app with these details filled in. Nothing is sent until you press send there."));
+    var send = el("button", "pbc-opt pbc-opt-strong", "Open my email to send it");
+    send.type = "submit";
+    form.appendChild(send);
+    var back = el("button", "pbc-opt pbc-opt-quiet", "Back to business types");
+    back.type = "button";
+    back.addEventListener("click", function () { home(false); });
+    form.appendChild(back);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = name.value.trim(), ph = phone.value.trim(), w = site.value.trim();
+      if (!n) { err.textContent = "Please put in your name."; name.focus(); return; }
+      if (ph.replace(/\D/g, "").length < 7) { err.textContent = "Please put in a phone number with the area code."; phone.focus(); return; }
+      err.textContent = "";
+      var body = "Please call me back.\n\nName: " + n + "\nCallback number: " + ph + (w ? "\nWebsite: " + w : "") + "\n\nSent from the chat on popcornbabble.com";
+      var link = "mailto:jw@popcornbabble.com?subject=" + encodeURIComponent("Callback request from " + n) + "&body=" + encodeURIComponent(body);
+      say("user", "Name: " + n + ". Number: " + ph + ".");
+      say("bot", "Your email app should open now with the message ready. Press send and Jerome will call you. If nothing opens, email jw@popcornbabble.com with your number.");
+      setOptions([
+        { label: "Open my email again", href: link },
+        { label: "Back to business types", quiet: true, go: function () { home(false); } }
+      ]);
+      window.location.href = link;
+    });
+    opts.appendChild(form);
+    if (open) name.focus();
   }
 
   function toggle(show) {
@@ -250,7 +304,7 @@
     var head = el("div", "pbc-head");
     var titles = el("div", "pbc-titles");
     titles.appendChild(el("p", "pbc-title", "Popcorn Babble demo chat"));
-    titles.appendChild(el("p", "pbc-sub", "Scripted demo. Tap a button. Nothing is saved or sent."));
+    titles.appendChild(el("p", "pbc-sub", "Scripted demo. Tap a button to try it. Nothing you tap is saved."));
     var x = el("button", "pbc-x", "Close");
     x.type = "button";
     x.addEventListener("click", function () { toggle(false); });
