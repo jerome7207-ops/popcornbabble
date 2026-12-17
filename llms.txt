@@ -20,7 +20,7 @@ Wylie, Sachse, Murphy, Rowlett and nearby in Texas. Work can also be done by ema
 Popcorn Babble is a new business taking on its first clients. Prices are quoted per site before any work starts.
 
 ## On the website
-- A scripted demo chat on the home page shows sample customer questions and answers for different kinds of business (fences, plumbing, air conditioning, auto repair, roofing, handyman, dentist, dog grooming, home builder, rental listing, law office, coaching, nonprofit). The sample businesses are made up.
+- A scripted chat box on the home page explains the services, how it works, prices and common questions, and lets a visitor leave a name, phone number and email address for a reply within 24 hours. It also shows sample customer questions and answers for different kinds of business (fences, plumbing, air conditioning, auto repair, roofing, handyman, dentist, dog grooming, home builder, rental listing, law office, coaching, nonprofit). The sample businesses are made up.
 - Privacy policy: https://popcornbabble.com/privacy.html
 
 ## Contact

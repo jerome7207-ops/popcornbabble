@@ -1,10 +1,55 @@
-/* Popcorn Babble demo chat. Scripted: buttons only, plus a callback form that opens the visitor's own email app. This page saves and sends nothing itself. */
+/* Popcorn Babble chat. Scripted: buttons only, plus a callback form that opens the visitor's own email app. This page saves and sends nothing itself. */
 (function () {
   "use strict";
 
-  var EMAIL = "mailto:jw@popcornbabble.com?subject=I%20want%20a%20chat%20assistant%20on%20my%20website";
+  var EMAIL = "mailto:jw@popcornbabble.com?subject=Please%20look%20at%20my%20website";
 
-  // Each kind of business: a made-up example company and the questions its customers often ask.
+  // What Jerome does. Same wording as the sections of the home page.
+  var WHAT = [
+    ["Website check-up", [
+      "Jerome goes through your site page by page, on phone and desktop screen sizes, and writes up what he finds in plain English, with the most important items first.",
+      "He looks for links and pages that don't load, phone numbers that can't be tapped to call, contact forms and email links that don't work, leftover placeholder text, out-of-date details, and whether a customer can reach you after hours. He also notes what is already working, so you know what to leave alone.",
+      "The report is yours to keep. Your own person can make the fixes, or Jerome can. If he does them, the report fee comes off the price."
+    ]],
+    ["Chat assistant", [
+      "A chat box on your website that works like an after-hours front desk. Jerome sets it up for you, and it answers only from information you've approved.",
+      "It answers common questions from your own FAQs, policies and links, takes callback and quote requests when you're closed, and sends each request to you so nothing sits unseen overnight.",
+      "If a simple button or form would solve your problem, Jerome will tell you that and skip the chat assistant."
+    ]],
+    ["What the assistant will and won't do", [
+      "It will answer from the facts you approve, say plainly when it doesn't know, take a name, a number and what the customer needs, and hand the request to you.",
+      "It won't make up prices, promise you're available, confirm a booking on your behalf, or pretend to be a person."
+    ]],
+    ["Who this is for", [
+      "Owner-run businesses that get calls and questions after closing time: plumbers, roofers, air conditioning and auto repair shops, handymen, fence companies, dog groomers and trainers, dentists and other local offices.",
+      "Jerome is based in Wylie and works with businesses in Wylie, Sachse, Murphy, Rowlett and nearby. Everything can be done by email and phone."
+    ]]
+  ];
+
+  var HOW = [
+    "Step 1. Send Jerome your web address. That's all he needs. He only looks at what any visitor can see, so there's nothing to hand over.",
+    "Step 2. Get a plain-English report: what he found, why it matters to a customer, and what to fix first.",
+    "Step 3. You decide what happens next. Fix it yourself, have Jerome fix it, add the chat assistant, or stop there. There's no obligation after the report."
+  ];
+
+  var PRICES = [
+    "Every site is different, so Jerome quotes each job. You'll know the price before any work starts.",
+    "Website check-up report: quoted for your site. One-time. It comes off the price if Jerome makes the fixes.",
+    "Chat assistant: quoted for your site. Set up for your business from your approved answers.",
+    "Monthly site check: quoted for your site. A regular look so new problems get caught early."
+  ];
+
+  var FAQ = [
+    ["What do you need from me to start?", "Your web address. Jerome doesn't need logins or access to anything behind the scenes."],
+    ["Will I understand the report if I'm not technical?", "Yes. Every item is written as a customer problem, such as \"a visitor on a phone can't tap your number to call.\""],
+    ["Do I have to hire you to make the fixes?", "No. The report is yours. Hand it to whoever looks after your site, or ask Jerome to do the work."],
+    ["Does the chat assistant replace my staff?", "No. It covers the hours nobody is there and the questions you answer over and over. Anything that needs a person gets passed to you."],
+    ["What if I already have a chat box?", "Then you may not need this one. Jerome will check that yours is working and tell you if anything else on the site needs attention."],
+    ["Is Popcorn Babble a new business?", "Yes. Popcorn Babble is new and Jerome is taking on his first clients now. There are no reviews to show yet. What you get is his direct attention, from the first email to the finished work."],
+    ["Is this chat a real assistant?", "No. This chat is scripted, so it only knows the buttons you see. An assistant set up for a business answers from the information that business approves."]
+  ];
+
+  // Example chat bots. Each kind of business is a made-up company with the questions its customers often ask.
   var TRADES = [
     {
       id: "fence", label: "Fences", company: "an example fence company",
@@ -125,14 +170,7 @@
     }
   ];
 
-  var ABOUT = [
-    ["What does Popcorn Babble do?", "Two things. I check small-business websites for problems that cost you customers, and I set up a chat assistant like this one for your site."],
-    ["Is this demo a real assistant?", "No. This demo is scripted, so it only knows the buttons you see. An assistant set up for a business answers from the information that business approves."],
-    ["How much does it cost?", "Every site is different, so Jerome quotes each job. You'll know the price before any work starts."],
-    ["What do you need from me?", "Just your web address. No logins and no passwords."]
-  ];
-
-  var root, panel, log, opts, launcher, open = false, started = false;
+  var panel, log, opts, launcher, open = false, started = false;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -146,6 +184,14 @@
     row.appendChild(el("p", "pbc-bubble", text));
     log.appendChild(row);
     log.scrollTop = log.scrollHeight;
+    return row;
+  }
+
+  // Show several answer bubbles and scroll back to the first one, so a long answer is read from the top.
+  function sayAll(lines) {
+    var first = null;
+    lines.forEach(function (t) { var r = say("bot", t); if (!first) first = r; });
+    if (first) log.scrollTop = Math.max(0, first.offsetTop - log.offsetTop - 44);
   }
 
   function note(text) {
@@ -167,17 +213,79 @@
       }
       opts.appendChild(b);
     });
+    opts.scrollTop = 0;
     var first = opts.querySelector("button, a");
-    if (first && open) first.focus();
+    if (first && open) first.focus({ preventScroll: true });
   }
 
-  function home(first) {
-    if (!first) say("bot", "Pick another kind of business, or ask about Popcorn Babble.");
+  var CALLBACK = { label: "Ask Jerome for a callback", strong: true, go: function () { callback(); } };
+  var MAIN = { label: "Main menu", quiet: true, go: function () { menu(false); } };
+
+  function menu(first) {
+    if (!first) say("bot", "What else would you like to know?");
+    setOptions([
+      { label: "What I do", go: whatIDo },
+      { label: "How it works", go: howItWorks },
+      { label: "Prices", go: prices },
+      { label: "Questions", go: questions },
+      { label: "See example chat bots", go: examples },
+      CALLBACK
+    ]);
+  }
+
+  function whatIDo() {
+    say("user", "What I do");
+    say("bot", "Jerome offers two services. Take one, both, or neither. Which would you like to hear about?");
+    whatOptions();
+  }
+
+  function whatOptions() {
+    var list = WHAT.map(function (item) {
+      return { label: item[0], go: function () { say("user", item[0]); sayAll(item[1]); whatOptions(); } };
+    });
+    list.push(CALLBACK);
+    list.push(MAIN);
+    setOptions(list);
+  }
+
+  function howItWorks() {
+    say("user", "How it works");
+    sayAll(HOW);
+    setOptions([{ label: "Prices", go: prices }, CALLBACK, { label: "Email Jerome my web address", href: EMAIL }, MAIN]);
+  }
+
+  function prices() {
+    say("user", "Prices");
+    sayAll(PRICES);
+    setOptions([CALLBACK, { label: "Email Jerome for a quote", href: EMAIL }, MAIN]);
+  }
+
+  function questions() {
+    say("user", "Questions");
+    say("bot", "Here are the questions people ask most. Tap one.");
+    questionOptions();
+  }
+
+  function questionOptions() {
+    var list = FAQ.map(function (pair) {
+      return { label: pair[0], go: function () { say("user", pair[0]); sayAll([pair[1]]); questionOptions(); } };
+    });
+    list.push(CALLBACK);
+    list.push(MAIN);
+    setOptions(list);
+  }
+
+  function examples() {
+    say("user", "See example chat bots");
+    say("bot", "These are examples of chat bots for different kinds of business. Pick one and I'll show you the questions it can answer.");
+    exampleOptions();
+  }
+
+  function exampleOptions() {
     var list = TRADES.map(function (t) {
       return { label: t.label, go: function () { pickTrade(t); } };
     });
-    list.push({ label: "About Popcorn Babble", go: pickAbout });
-    list.push({ label: "Ask Jerome for a callback", strong: true, go: callback });
+    list.push(MAIN);
     setOptions(list);
   }
 
@@ -192,34 +300,16 @@
     var list = t.qa.map(function (pair) {
       return { label: pair[0], go: function () { say("user", pair[0]); say("bot", pair[1]); tradeOptions(t); } };
     });
-    list.push({ label: "I want this on my website", go: wantIt });
-    list.push({ label: "Back to business types", quiet: true, go: function () { home(false); } });
-    setOptions(list);
-  }
-
-  function pickAbout() {
-    say("user", "About Popcorn Babble");
-    say("bot", "Sure. What would you like to know?");
-    aboutOptions();
-  }
-
-  function aboutOptions() {
-    var list = ABOUT.map(function (pair) {
-      return { label: pair[0], go: function () { say("user", pair[0]); say("bot", pair[1]); aboutOptions(); } };
-    });
-    list.push({ label: "I want this on my website", go: wantIt });
-    list.push({ label: "Back to business types", quiet: true, go: function () { home(false); } });
+    list.push({ label: "I want this on my website", strong: true, go: wantIt });
+    list.push({ label: "Other kinds of business", quiet: true, go: function () { say("bot", "Pick another kind of business."); exampleOptions(); } });
+    list.push(MAIN);
     setOptions(list);
   }
 
   function wantIt() {
     say("user", "I want this on my website");
-    say("bot", "Good. Email Jerome your web address and one line about your business, or leave a number and he'll call you. He replies himself.");
-    setOptions([
-      { label: "Ask Jerome for a callback", strong: true, go: callback },
-      { label: "Email Jerome", href: EMAIL },
-      { label: "Back to business types", quiet: true, go: function () { home(false); } }
-    ]);
+    say("bot", "Good. Email Jerome your web address and one line about your business, or leave your name and number and he'll get back to you within 24 hours.");
+    setOptions([CALLBACK, { label: "Email Jerome", href: EMAIL }, MAIN]);
   }
 
   function field(form, id, label, type, auto, required) {
@@ -236,12 +326,13 @@
 
   function callback() {
     say("user", "Ask Jerome for a callback");
-    say("bot", "Sure. Put in your name and the best number to reach you. Your web address helps too, but you can leave it blank.");
+    say("bot", "Sure. Leave your name, phone number and email address, and Jerome will get back to you within 24 hours. Your web address helps too, but you can leave it blank.");
     opts.textContent = "";
     var form = el("form", "pbc-form");
     form.noValidate = true;
     var name = field(form, "pbc-name", "Your name", "text", "name", true);
-    var phone = field(form, "pbc-phone", "Callback number", "tel", "tel", true);
+    var phone = field(form, "pbc-phone", "Phone number", "tel", "tel", true);
+    var mail = field(form, "pbc-email", "Email address", "email", "email", true);
     var site = field(form, "pbc-site", "Your web address (optional)", "text", "url", false);
     var err = el("p", "pbc-err");
     err.setAttribute("role", "alert");
@@ -250,61 +341,60 @@
     var send = el("button", "pbc-opt pbc-opt-strong", "Open my email to send it");
     send.type = "submit";
     form.appendChild(send);
-    var back = el("button", "pbc-opt pbc-opt-quiet", "Back to business types");
+    var back = el("button", "pbc-opt pbc-opt-quiet", "Main menu");
     back.type = "button";
-    back.addEventListener("click", function () { home(false); });
+    back.addEventListener("click", function () { menu(false); });
     form.appendChild(back);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var n = name.value.trim(), ph = phone.value.trim(), w = site.value.trim();
+      var n = name.value.trim(), ph = phone.value.trim(), em = mail.value.trim(), w = site.value.trim();
       if (!n) { err.textContent = "Please put in your name."; name.focus(); return; }
       if (ph.replace(/\D/g, "").length < 7) { err.textContent = "Please put in a phone number with the area code."; phone.focus(); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = "Please put in an email address, like name@example.com."; mail.focus(); return; }
       err.textContent = "";
-      var body = "Please call me back.\n\nName: " + n + "\nCallback number: " + ph + (w ? "\nWebsite: " + w : "") + "\n\nSent from the chat on popcornbabble.com";
+      var body = "Please get back to me.\n\nName: " + n + "\nPhone number: " + ph + "\nEmail: " + em + (w ? "\nWebsite: " + w : "") + "\n\nSent from the chat on popcornbabble.com";
       var link = "mailto:jw@popcornbabble.com?subject=" + encodeURIComponent("Callback request from " + n) + "&body=" + encodeURIComponent(body);
-      say("user", "Name: " + n + ". Number: " + ph + ".");
-      say("bot", "Your email app should open now with the message ready. Press send and Jerome will call you. If nothing opens, email jw@popcornbabble.com with your number.");
-      setOptions([
-        { label: "Open my email again", href: link },
-        { label: "Back to business types", quiet: true, go: function () { home(false); } }
-      ]);
+      say("user", "Name: " + n + ". Phone: " + ph + ". Email: " + em + ".");
+      say("bot", "Your email app should open now with the message ready. Press send and Jerome will get back to you within 24 hours. If nothing opens, email jw@popcornbabble.com with your name and number.");
+      setOptions([{ label: "Open my email again", href: link }, MAIN]);
       window.location.href = link;
     });
     opts.appendChild(form);
-    if (open) name.focus();
+    opts.scrollTop = 0;
+    if (open) name.focus({ preventScroll: true });
   }
 
   function toggle(show) {
     open = show;
     panel.hidden = !show;
     launcher.setAttribute("aria-expanded", show ? "true" : "false");
-    launcher.textContent = show ? "Close demo chat" : "Try the demo chat";
+    launcher.textContent = show ? "Close chat" : "Chat with Popcorn Babble";
     if (show) {
       if (!started) {
         started = true;
-        say("bot", "Hi. I'm a demo of the chat assistant Jerome sets up for local businesses. Pick a kind of business and I'll show you the questions it can answer.");
-        home(true);
+        say("bot", "Hi. I'm the Popcorn Babble chat. I can tell you what Jerome does, how it works and what it costs, or show you example chat bots for different kinds of business.");
+        menu(true);
       }
-      var first = opts.querySelector("button, a");
-      if (first) first.focus();
+      var first = opts.querySelector("button, a, input");
+      if (first) first.focus({ preventScroll: true });
     } else {
       launcher.focus();
     }
   }
 
   function build() {
-    root = el("div", "pbc");
+    var root = el("div", "pbc");
 
     panel = el("section", "pbc-panel");
     panel.id = "pbc-panel";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Popcorn Babble demo chat");
+    panel.setAttribute("aria-label", "Popcorn Babble chat");
 
     var head = el("div", "pbc-head");
     var titles = el("div", "pbc-titles");
-    titles.appendChild(el("p", "pbc-title", "Popcorn Babble demo chat"));
-    titles.appendChild(el("p", "pbc-sub", "Scripted demo. Tap a button to try it. Nothing you tap is saved."));
+    titles.appendChild(el("p", "pbc-title", "Popcorn Babble chat"));
+    titles.appendChild(el("p", "pbc-sub", "Scripted chat. Tap a button. Nothing you tap is saved."));
     var x = el("button", "pbc-x", "Close");
     x.type = "button";
     x.addEventListener("click", function () { toggle(false); });
@@ -325,7 +415,7 @@
     panel.appendChild(log);
     panel.appendChild(opts);
 
-    launcher = el("button", "pbc-launch", "Try the demo chat");
+    launcher = el("button", "pbc-launch", "Chat with Popcorn Babble");
     launcher.type = "button";
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "pbc-panel");
@@ -334,6 +424,14 @@
     root.appendChild(panel);
     root.appendChild(launcher);
     document.body.appendChild(root);
+
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("[data-pbc-callback]") : null;
+      if (!t) return;
+      e.preventDefault();
+      if (!open) toggle(true);
+      callback();
+    });
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && open) toggle(false);
