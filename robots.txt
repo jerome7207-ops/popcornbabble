@@ -1,0 +1,5 @@
+# Popcorn Babble welcomes search engines and AI assistants.
+User-agent: *
+Allow: /
+
+Sitemap: https://popcornbabble.com/sitemap.xml
