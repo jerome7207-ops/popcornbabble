@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://popcornbabble.com/privacy.html">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://alognutzsyqtnarzpqoo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Privacy | Popcorn Babble">
 <meta property="og:description" content="What the Popcorn Babble website collects about visitors, and what it doesn't.">
@@ -49,17 +49,17 @@ footer a{color:#FFFFFF}
 <p class="updated">Last updated December 17, 2026</p>
 
 <h2>The short version</h2>
-<p>This website does not ask for your name, does not set cookies, and has no tracking or advertising code. The only way I learn anything about you is if you choose to email me.</p>
+<p>This website does not set cookies and has no tracking or advertising code. The only way I learn anything about you is if you choose to email me or send a callback request in the chat.</p>
 
 <h2>If you email me</h2>
 <p>I receive your email address and whatever you write. I use it to reply to you and to do the work you ask for.</p>
 
 <h2>The chat box</h2>
 <p>The chat on the home page is scripted. It runs in your own browser. The buttons you tap are not saved and are not sent anywhere.</p>
-<p>The chat also has a callback form. What you type there is not stored by this website. It opens your own email app with your name, phone number and email address filled in, and nothing reaches me unless you press send.</p>
+<p>The chat also has a callback form. If you fill it in and press send, I receive your name, phone number, email address and web address, if you gave one. I use them only to get back to you. The request is saved in a private database at Supabase, and I get an alert through Telegram so I see it quickly. If sending fails, the form opens your own email app instead, and nothing reaches me unless you press send there.</p>
 
 <h2>Services this website relies on</h2>
-<p>The site is hosted on GitHub Pages, and its lettering is loaded from Google Fonts. Like any web host, those two companies receive your device's internet address when the page loads. Their own privacy policies cover what they do with it.</p>
+<p>The site is hosted on GitHub Pages, and its lettering is loaded from Google Fonts. Like any web host, those two companies receive your device's internet address when the page loads. Callback requests are stored with Supabase and the alert to me goes through Telegram. Each company's own privacy policy covers what it does with that information.</p>
 
 <h2>Websites I check for clients</h2>
 <p>When I check a business's website, I look only at what any visitor can see. I don't ask for logins or passwords to do a check-up.</p>
