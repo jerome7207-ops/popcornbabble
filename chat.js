@@ -1,7 +1,8 @@
-/* Popcorn Babble chat. Scripted: buttons only, plus a callback form that opens the visitor's own email app. This page saves and sends nothing itself. */
+/* Popcorn Babble chat. Scripted: buttons only, plus a callback form. The form sends the request to Jerome (saved through Supabase, with a Telegram alert to him). If sending fails it falls back to the visitor's own email app. Button taps are never saved or sent. */
 (function () {
   "use strict";
 
+  var CALLBACK_URL = "https://alognutzsyqtnarzpqoo.supabase.co/functions/v1/callback-request";
   var EMAIL = "mailto:jw@popcornbabble.com?subject=Please%20look%20at%20my%20website";
 
   // What Jerome does. Same wording as the sections of the home page.
@@ -337,8 +338,8 @@
     var err = el("p", "pbc-err");
     err.setAttribute("role", "alert");
     form.appendChild(err);
-    form.appendChild(el("p", "pbc-note", "This opens your own email app with these details filled in. Nothing is sent until you press send there."));
-    var send = el("button", "pbc-opt pbc-opt-strong", "Open my email to send it");
+    form.appendChild(el("p", "pbc-note", "Pressing send gives these details to Jerome so he can get back to you. They are used for nothing else."));
+    var send = el("button", "pbc-opt pbc-opt-strong", "Send my request");
     send.type = "submit";
     form.appendChild(send);
     var back = el("button", "pbc-opt pbc-opt-quiet", "Main menu");
@@ -355,9 +356,26 @@
       var body = "Please get back to me.\n\nName: " + n + "\nPhone number: " + ph + "\nEmail: " + em + (w ? "\nWebsite: " + w : "") + "\n\nSent from the chat on popcornbabble.com";
       var link = "mailto:jw@popcornbabble.com?subject=" + encodeURIComponent("Callback request from " + n) + "&body=" + encodeURIComponent(body);
       say("user", "Name: " + n + ". Phone: " + ph + ". Email: " + em + ".");
-      say("bot", "Your email app should open now with the message ready. Press send and Jerome will get back to you within 24 hours. If nothing opens, email jw@popcornbabble.com with your name and number.");
-      setOptions([{ label: "Open my email again", href: link }, MAIN]);
-      window.location.href = link;
+      var viaEmail = function () {
+        say("bot", "I couldn't send that from here, so your email app should open with the message ready. Press send and Jerome will get back to you within 24 hours. If nothing opens, email jw@popcornbabble.com with your name and number.");
+        setOptions([{ label: "Open my email again", href: link }, MAIN]);
+        window.location.href = link;
+      };
+      send.disabled = true;
+      send.textContent = "Sending...";
+      var timer = null, ctrl = null;
+      var req = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: n, phone: ph, email: em, website: w }) };
+      if (window.AbortController) { ctrl = new AbortController(); req.signal = ctrl.signal; timer = setTimeout(function () { ctrl.abort(); }, 12000); }
+      if (!window.fetch) { viaEmail(); return; }
+      fetch(CALLBACK_URL, req).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("status " + r.status);
+        say("bot", "Got it. Your request went to Jerome, and he will get back to you within 24 hours.");
+        setOptions([MAIN]);
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        viaEmail();
+      });
     });
     opts.appendChild(form);
     opts.scrollTop = 0;
