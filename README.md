@@ -1,2 +1,3 @@
 # popcornbabble
-Popcorn Babble LLC website (popcornbabble.com)
+
+Popcorn Babble website (popcornbabble.com)
