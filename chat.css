@@ -33,4 +33,4 @@
 .pbc-err:empty{display:none}
 .pbc-form .pbc-note{width:100%}
 .pbc-opts:has(.pbc-form){max-height:70%}
-@media (max-width:480px){.pbc{right:12px;bottom:12px}.pbc-panel{max-width:calc(100vw - 24px);max-height:calc(100vh - 96px)}}
+@media (max-width:480px){.pbc{right:12px;bottom:12px}.pbc-launch{padding:12px 18px;font-size:15px}.pbc-panel{max-width:calc(100vw - 24px);max-height:calc(100vh - 96px)}}

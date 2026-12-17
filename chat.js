@@ -364,11 +364,20 @@
     if (open) name.focus({ preventScroll: true });
   }
 
+  // On a phone the button is kept short so it does not sit on top of the page's own buttons.
+  var SMALL = window.matchMedia("(max-width: 480px)");
+
+  function setLauncherLabel() {
+    var full = open ? "Close chat" : "Chat with Popcorn Babble";
+    launcher.textContent = SMALL.matches ? (open ? "Close" : "Chat") : full;
+    launcher.setAttribute("aria-label", full);
+  }
+
   function toggle(show) {
     open = show;
     panel.hidden = !show;
     launcher.setAttribute("aria-expanded", show ? "true" : "false");
-    launcher.textContent = show ? "Close chat" : "Chat with Popcorn Babble";
+    setLauncherLabel();
     if (show) {
       if (!started) {
         started = true;
@@ -415,8 +424,10 @@
     panel.appendChild(log);
     panel.appendChild(opts);
 
-    launcher = el("button", "pbc-launch", "Chat with Popcorn Babble");
+    launcher = el("button", "pbc-launch");
     launcher.type = "button";
+    setLauncherLabel();
+    if (SMALL.addEventListener) SMALL.addEventListener("change", setLauncherLabel);
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "pbc-panel");
     launcher.addEventListener("click", function () { toggle(!open); });
